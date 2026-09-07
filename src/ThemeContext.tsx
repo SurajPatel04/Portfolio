@@ -9,29 +9,24 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: 'modern',
+  theme: 'terminal',
   toggleTheme: () => {},
 });
+
+const getThemeFromPath = (pathname: string): Theme =>
+  pathname === '/modern' ? 'modern' : 'terminal';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window !== 'undefined') {
-      return window.location.pathname === '/terminal' ? 'terminal' : 'modern';
+      return getThemeFromPath(window.location.pathname);
     }
-    return 'modern';
+    return 'terminal';
   });
 
   useEffect(() => {
-    const targetPath = theme === 'terminal' ? '/terminal' : '/';
-    
-    if (window.location.pathname !== targetPath) {
-      window.history.pushState({}, '', targetPath + window.location.search + window.location.hash);
-    }
-  }, [theme]);
-
-  useEffect(() => {
     const handlePopState = () => {
-      setTheme(window.location.pathname === '/terminal' ? 'terminal' : 'modern');
+      setTheme(getThemeFromPath(window.location.pathname));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);

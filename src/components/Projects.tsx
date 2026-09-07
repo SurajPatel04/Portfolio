@@ -272,11 +272,11 @@ export default function Projects() {
                             <span className="material-symbols-outlined text-[14px]">play_arrow</span> Demo
                           </a>
                         )}
-                        {project.liveLink && (
+                        {/* {project.liveLink && (
                           <a className="flex items-center gap-1.5 px-4 py-2 bg-transparent border border-outline-variant hover:border-primary text-primary rounded-full text-[11px] sm:text-xs font-bold transition-all hover:bg-primary/5 hover:scale-105 active:scale-95" href={project.liveLink} target="_blank">
                             <span className="material-symbols-outlined text-[14px]">language</span> Live Link
                           </a>
-                        )}
+                        )} */}
                         {project.sourceLink && (
                           <a className="flex items-center gap-1.5 px-4 py-2 bg-transparent border border-outline-variant hover:border-primary text-primary rounded-full text-[11px] sm:text-xs font-bold transition-all hover:bg-primary/5 hover:scale-105 active:scale-95" href={project.sourceLink} target="_blank">
                             <GithubIcon className="w-3.5 h-3.5" /> Source

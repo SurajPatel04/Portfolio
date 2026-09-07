@@ -3,6 +3,7 @@ import type { ReactNode, FormEvent } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useTheme } from '../ThemeContext';
 import resumePdf from '../assets/SurajPatelResume.pdf';
+import terminalPortrait from '../assets/Suraj_Patel_Terminal.png';
 
 // Data 
 const SECTIONS = ['HOME', 'SKILLS', 'EXPERIENCE', 'PROJECTS', 'CERTS', 'CONTACT'] as const;
@@ -118,6 +119,115 @@ const ASCII_NAME = `
  ██╔═══╝ ██╔══██║   ██║   ██╔══╝  ██║
  ██║     ██║  ██║   ██║   ███████╗███████╗
  ╚═╝     ╚═╝  ╚═╝   ╚═╝   ╚══════╝╚══════╝`;
+
+function AnimatedAsciiName() {
+  const [displayed, setDisplayed] = useState(() => ASCII_NAME.replace(/\S/g, ' '));
+  const [isResolved, setIsResolved] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplayed(ASCII_NAME);
+      setIsResolved(true);
+      return;
+    }
+
+    const lines = ASCII_NAME.split('\n');
+    const maxColumns = Math.max(...lines.map((line) => line.length));
+    const scrambleCharacters = '01<>/\\{}[]#@$%*+=-';
+    const duration = 1450;
+    const startTime = performance.now();
+    let animationFrame = 0;
+
+    const renderFrame = (time: number) => {
+      const progress = Math.min((time - startTime) / duration, 1);
+      let row = 0;
+      let column = 0;
+
+      const frame = Array.from(ASCII_NAME, (character) => {
+        if (character === '\n') {
+          row++;
+          column = 0;
+          return character;
+        }
+
+        const revealPoint = (row / Math.max(lines.length - 1, 1)) * 0.52 + (column / maxColumns) * 0.48;
+        column++;
+
+        if (/\s/.test(character) || progress >= revealPoint) return character;
+        if (progress + 0.14 >= revealPoint) {
+          return scrambleCharacters[Math.floor(Math.random() * scrambleCharacters.length)];
+        }
+        return ' ';
+      }).join('');
+
+      setDisplayed(frame);
+
+      if (progress < 1) {
+        animationFrame = requestAnimationFrame(renderFrame);
+      } else {
+        setDisplayed(ASCII_NAME);
+        setIsResolved(true);
+      }
+    };
+
+    animationFrame = requestAnimationFrame(renderFrame);
+    return () => cancelAnimationFrame(animationFrame);
+  }, []);
+
+  return (
+    <div className="overflow-x-auto pb-2">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.985, filter: 'blur(4px)' }}
+        animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+        transition={{ duration: 0.3 }}
+        className="relative w-max"
+      >
+        <motion.pre
+          className="relative z-10 text-xs leading-tight sm:text-sm"
+          style={{ color: '#33ff33' }}
+          animate={{
+            textShadow: isResolved
+              ? ['0 0 1px rgba(51,255,51,0.15)', '0 0 4px rgba(51,255,51,0.3)', '0 0 1px rgba(51,255,51,0.15)']
+              : '0 0 3px rgba(51,255,51,0.25)',
+          }}
+          transition={{ duration: 2.4, repeat: isResolved ? Infinity : 0, ease: 'easeInOut' }}
+        >
+          {displayed}
+        </motion.pre>
+
+        <motion.pre
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-20 text-xs leading-tight mix-blend-screen sm:text-sm"
+          style={{ color: '#00daf8' }}
+          animate={isResolved ? {
+            opacity: [0, 0, 0.18, 0.05, 0],
+            x: [0, 0, -3, 2, 0],
+            clipPath: [
+              'inset(0 0 100% 0)',
+              'inset(36% 0 48% 0)',
+              'inset(62% 0 22% 0)',
+              'inset(15% 0 70% 0)',
+              'inset(100% 0 0 0)',
+            ],
+          } : { opacity: 0 }}
+          transition={{ duration: 0.42, repeat: Infinity, repeatDelay: 2.8, ease: 'linear' }}
+        >
+          {ASCII_NAME}
+        </motion.pre>
+
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 right-0 z-30 h-px"
+          style={{ background: '#b7ffb7', boxShadow: '0 0 4px 1px rgba(51,255,51,0.25)' }}
+          initial={{ top: '0%', opacity: 0 }}
+          animate={{ top: ['0%', '100%'], opacity: [0, 0.9, 0] }}
+          transition={{ duration: 1.25, delay: 0.12, ease: 'easeInOut' }}
+        />
+      </motion.div>
+
+    </div>
+  );
+}
 
 const HELP_TEXT = `
   Available commands:
@@ -268,72 +378,92 @@ interface HistoryEntry {
 // Sections 
 function HomeSection() {
   return (
-    <>
-      <CmdBlock command="cat banner.txt" delay={200}>
-        <pre
-          className="text-xs sm:text-sm leading-tight overflow-x-auto"
-          style={{ color: '#33ff33' }}
-        >
-          {ASCII_NAME}
-        </pre>
-      </CmdBlock>
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="min-w-0">
+        <CmdBlock command="cat banner.txt" delay={200}>
+          <AnimatedAsciiName />
+        </CmdBlock>
 
-      <CmdBlock command="whoami" delay={1200}>
-        <p style={{ color: '#c0c0c0' }}>
-          Full Stack Engineer building AI-powered applications.
-          <br />
-          Specialized in real-time systems with LangChain, LangGraph, and scalable backend architectures.
-        </p>
-      </CmdBlock>
+        <CmdBlock command="whoami" delay={1200}>
+          <div className="flex items-stretch gap-3">
+            <div className="relative w-16 shrink-0 lg:hidden">
+              <img
+                src={terminalPortrait}
+                alt="ASCII portrait of Suraj Patel"
+                draggable={false}
+                className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain object-left"
+              />
+            </div>
+            <p style={{ color: '#c0c0c0' }}>
+              Full Stack Engineer building AI-powered applications.
+              <br />
+              Specialized in real-time systems with LangChain, LangGraph, and scalable backend architectures.
+            </p>
+          </div>
+        </CmdBlock>
 
-      <CmdBlock command="cat status.txt" delay={2000}>
-        <table className="text-sm" style={{ color: '#c0c0c0' }}>
-          <tbody>
-            <tr>
-              <td className="pr-8 uppercase tracking-wider text-xs" style={{ color: '#666' }}>Location</td>
-              <td>Lucknow, UP, India</td>
-            </tr>
-            <tr>
-              <td className="pr-8 uppercase tracking-wider text-xs" style={{ color: '#666' }}>Focus</td>
-              <td>Full Stack · AI Systems · Agentic Backends</td>
-            </tr>
-            <tr>
-              <td className="pr-8 uppercase tracking-wider text-xs" style={{ color: '#666' }}>GitHub</td>
-              <td>
-                <a href="https://github.com/SurajPatel04" target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: '#00daf8' }}>
-                  github.com/SurajPatel04
-                </a>
-              </td>
-            </tr>
-            <tr>
-              <td className="pr-8 uppercase tracking-wider text-xs" style={{ color: '#666' }}>Contact</td>
-              <td>
-                <a href="mailto:surajpatel9390@gmail.com" className="hover:underline" style={{ color: '#00daf8' }}>
-                  surajpatel9390@gmail.com
-                </a>
-              </td>
-            </tr>
-            <tr>
-              <td className="pr-8 uppercase tracking-wider text-xs" style={{ color: '#666' }}>Resume</td>
-              <td>
-                <a href={resumePdf} download="Suraj_Patel_Resume.pdf" className="hover:underline font-bold" style={{ color: '#33ff33' }}>
-                  [↓ download.pdf]
-                </a>
-              </td>
-            </tr>
-            <tr>
-              <td className="pr-8 pt-2 uppercase tracking-wider text-xs" style={{ color: '#666' }}>Status</td>
-              <td className="pt-2" style={{ color: '#33ff33' }}>■ OPEN TO WORK</td>
-            </tr>
-          </tbody>
-        </table>
-      </CmdBlock>
+        <CmdBlock command="cat status.txt" delay={2000}>
+          <table className="text-sm" style={{ color: '#c0c0c0' }}>
+            <tbody>
+              <tr>
+                <td className="pr-8 uppercase tracking-wider text-xs" style={{ color: '#666' }}>Location</td>
+                <td>Lucknow, UP, India</td>
+              </tr>
+              <tr>
+                <td className="pr-8 uppercase tracking-wider text-xs" style={{ color: '#666' }}>Focus</td>
+                <td>Full Stack · AI Systems · Agentic Backends</td>
+              </tr>
+              <tr>
+                <td className="pr-8 uppercase tracking-wider text-xs" style={{ color: '#666' }}>GitHub</td>
+                <td>
+                  <a href="https://github.com/SurajPatel04" target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: '#00daf8' }}>
+                    github.com/SurajPatel04
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td className="pr-8 uppercase tracking-wider text-xs" style={{ color: '#666' }}>Contact</td>
+                <td>
+                  <a href="mailto:surajpatel9390@gmail.com" className="hover:underline" style={{ color: '#00daf8' }}>
+                    surajpatel9390@gmail.com
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td className="pr-8 uppercase tracking-wider text-xs" style={{ color: '#666' }}>Resume</td>
+                <td>
+                  <a href={resumePdf} download="Suraj_Patel_Resume.pdf" className="hover:underline font-bold" style={{ color: '#33ff33' }}>
+                    [↓ download.pdf]
+                  </a>
+                </td>
+              </tr>
+              <tr>
+                <td className="pr-8 pt-2 uppercase tracking-wider text-xs" style={{ color: '#666' }}>Status</td>
+                <td className="pt-2" style={{ color: '#33ff33' }}>■ OPEN TO WORK</td>
+              </tr>
+            </tbody>
+          </table>
+        </CmdBlock>
 
-      {/* Help tip */}
-      <div className="mt-4 text-xs" style={{ color: '#555' }}>
-        TIP: ↑↓ arrows for history — type <span style={{ color: '#33ff33' }} className="font-bold">help</span> for commands
+        <div className="mt-4 text-xs" style={{ color: '#555' }}>
+          TIP: ↑↓ arrows for history — type <span style={{ color: '#33ff33' }} className="font-bold">help</span> for commands
+        </div>
       </div>
-    </>
+
+      <motion.div
+        initial={{ opacity: 0, x: 24 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ delay: 0.45, duration: 0.5 }}
+        className="hidden lg:block lg:w-full"
+      >
+        <img
+          src={terminalPortrait}
+          alt="ASCII portrait of Suraj Patel"
+          draggable={false}
+          className="pointer-events-none h-auto w-full select-none object-contain object-center"
+        />
+      </motion.div>
+    </div>
   );
 }
 
@@ -401,7 +531,7 @@ function ProjectsSection() {
             </div>
             <div className="flex gap-4 mt-2 text-xs">
               {proj.demo !== '#' && <a href={proj.demo} target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: '#33ff33' }}>[▶ demo]</a>}
-              {proj.live !== '#' && <a href={proj.live} target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: '#33ff33' }}>[▶ live]</a>}
+              {/* {proj.live !== '#' && <a href={proj.live} target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: '#33ff33' }}>[▶ live]</a>} */}
               {proj.source !== '#' && <a href={proj.source} target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: '#00daf8' }}>[⌥ source]</a>}
             </div>
             <div className="mt-2 space-y-3 md:space-y-1">
@@ -599,7 +729,7 @@ export default function TerminalView() {
     const renderers: Record<Section, () => ReactNode> = {
       HOME: () => (
         <div className="mt-2 space-y-2">
-          <pre className="text-xs sm:text-sm leading-tight overflow-x-auto" style={{ color: '#33ff33' }}>{ASCII_NAME}</pre>
+          <AnimatedAsciiName />
           <p style={{ color: '#c0c0c0' }}>
             Full Stack Engineer building AI-powered applications.<br />
             Specialized in real-time systems with LangChain, LangGraph, and scalable backend architectures.
@@ -639,7 +769,7 @@ export default function TerminalView() {
               </div>
               <div className="flex gap-4 mt-2 mb-3 text-xs">
                 {proj.demo !== '#' && <a href={proj.demo} target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: '#33ff33' }}>[▶ demo]</a>}
-                {proj.live !== '#' && <a href={proj.live} target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: '#33ff33' }}>[▶ live]</a>}
+                {/* {proj.live !== '#' && <a href={proj.live} target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: '#33ff33' }}>[▶ live]</a>} */}
                 {proj.source !== '#' && <a href={proj.source} target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: '#00daf8' }}>[⌥ source]</a>}
               </div>
               <div className="mt-2 space-y-3 md:space-y-1">
@@ -1439,7 +1569,7 @@ export default function TerminalView() {
               animate={{ opacity: 1, height: 'auto', marginTop: isMobile ? 0 : 8, marginBottom: isMobile ? 8 : 0 }}
               exit={{ opacity: 0, height: 0, marginTop: 0, marginBottom: 0 }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="flex flex-wrap gap-2 overflow-hidden"
+              className="grid grid-cols-3 gap-2 overflow-hidden sm:flex sm:flex-wrap"
             >
               {SECTIONS.map((section, i) => {
                 const isActive = section === activeSection;
@@ -1447,7 +1577,7 @@ export default function TerminalView() {
                   <button
                     key={section}
                     onClick={(e) => { e.stopPropagation(); setActiveSection(section); setHistory([]); }}
-                    className="px-3 py-1.5 text-xs font-bold tracking-wider uppercase transition-colors"
+                    className="w-full px-1 py-1.5 text-[9px] font-bold tracking-wider uppercase transition-colors sm:w-auto sm:px-3 sm:text-xs"
                     style={{
                       background: isActive ? '#33ff33' : 'transparent',
                       color: isActive ? '#0a0e14' : '#555',

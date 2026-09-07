@@ -147,7 +147,7 @@ export default function ResumeSection() {
                           <h5 className="font-bold text-on-surface text-sm">InsightFlow</h5>
                           <span className="text-on-surface-variant/30 text-xs text-bold">|</span>
                           <a href="https://github.com/SurajPatel04/ai-multimedia-rag-app" target="_blank" rel="noopener noreferrer" className="text-primary text-[11px] font-bold hover:underline">Source Code</a>
-                          <a href="https://insightflow.surajpatel.dev" target="_blank" rel="noopener noreferrer" className="text-primary text-[11px] font-bold hover:underline">Live Link</a>
+                          {/* <a href="https://insightflow.surajpatel.dev" target="_blank" rel="noopener noreferrer" className="text-primary text-[11px] font-bold hover:underline">Live Link</a> */}
                         </div>
                         <span className="text-on-surface-variant/50 text-[10px] font-mono tracking-normal">May 2026</span>
                       </div>
@@ -164,7 +164,7 @@ export default function ResumeSection() {
                           <h5 className="font-bold text-on-surface text-sm">AI Interview</h5>
                           <span className="text-on-surface-variant/30 text-xs text-bold">|</span>
                           <a href="https://github.com/SurajPatel04/AI-Interview" target="_blank" rel="noopener noreferrer" className="text-primary text-[11px] font-bold hover:underline">Source Code</a>
-                          <a href="https://interview.surajpatel.dev" target="_blank" rel="noopener noreferrer" className="text-primary text-[11px] font-bold hover:underline">Live Link</a>
+                          {/* <a href="https://interview.surajpatel.dev" target="_blank" rel="noopener noreferrer" className="text-primary text-[11px] font-bold hover:underline">Live Link</a> */}
                         </div>
                         <span className="text-on-surface-variant/50 text-[10px] font-mono tracking-normal">May 2025 – Aug 2025</span>
                       </div>
