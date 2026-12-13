@@ -9,19 +9,19 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: 'terminal',
+  theme: 'modern',
   toggleTheme: () => {},
 });
 
 const getThemeFromPath = (pathname: string): Theme =>
-  pathname === '/modern' ? 'modern' : 'terminal';
+  pathname === '/terminal' || pathname === '/cli' ? 'terminal' : 'modern';
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window !== 'undefined') {
       return getThemeFromPath(window.location.pathname);
     }
-    return 'terminal';
+    return 'modern';
   });
 
   useEffect(() => {

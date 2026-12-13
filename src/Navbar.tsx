@@ -1,21 +1,57 @@
-import { motion } from 'motion/react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useTheme } from './ThemeContext';
 import { useState, useEffect, useRef } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Terminal, ArrowUpRight } from 'lucide-react';
+import BrandLogo from './components/BrandLogo';
 
 const NAV_ITEMS = [
   { id: 'tech', label: 'Skills' },
   { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
-  { id: 'certifications', label: 'Certifications' },
-  { id: 'contact', label: 'Contact' }
+  { id: 'education', label: 'Education' },
+  { id: 'certifications', label: 'Credentials' },
+  { id: 'contact', label: 'Contact' },
 ];
 
 export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string>('');
+  const [isScrolled, setIsScrolled] = useState(false);
   const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 28);
+      if (window.scrollY < 260) {
+        setActiveId('');
+      }
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const sections = NAV_ITEMS.map((item) => document.getElementById(item.id)).filter(Boolean) as HTMLElement[];
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.3, 0.6] }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
+  }, [theme]);
 
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent | TouchEvent) => {
@@ -25,17 +61,12 @@ export default function Navbar() {
     };
 
     const handleScrollEvent = () => {
-      if (isMobileMenuOpen) {
-        setIsMobileMenuOpen(false);
-      }
+      if (isMobileMenuOpen) setIsMobileMenuOpen(false);
     };
 
     if (isMobileMenuOpen) {
       document.addEventListener('mousedown', handleOutsideClick);
       document.addEventListener('touchstart', handleOutsideClick);
-      
-      // Delaying the scroll listener attachment slightly prevents it from firing 
-      // immediately if the menu opening itself causes a layout shift scroll.
       const timeoutId = setTimeout(() => {
         window.addEventListener('scroll', handleScrollEvent, { passive: true });
       }, 100);
@@ -51,118 +82,166 @@ export default function Navbar() {
 
   const handleScroll = (e: React.MouseEvent<HTMLAnchorElement | HTMLButtonElement>, id: string) => {
     e.preventDefault();
+    if (id === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setIsMobileMenuOpen(false);
+      return;
+    }
     const element = document.getElementById(id);
     if (element) {
-      // Calculate position with an 80px offset so the navbar doesn't cover the section header
-      const y = element.getBoundingClientRect().top + window.scrollY - 10;
-
-      window.scrollTo({
-        top: y,
-        behavior: 'smooth'
-      });
-      setIsMobileMenuOpen(false); // Close menu after clicking
+      const y = element.getBoundingClientRect().top + window.scrollY - 76;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+      setIsMobileMenuOpen(false);
     }
   };
 
-  // In terminal mode, hide the normal navbar (TerminalView has its own nav)
   if (theme === 'terminal') return null;
 
+  const pillTarget = hoveredId ?? activeId;
+
   return (
-    <header ref={navRef} className="fixed top-0 w-full z-50 bg-[#131318]/95 bg-gradient-to-b from-[#131318] to-transparent shadow-none">
-      <nav className="max-w-7xl mx-auto px-6 md:px-8 py-4">
-        <div className="flex justify-between items-center">
-          <div className="text-xl font-bold tracking-tighter text-slate-50 font-['Space_Grotesk']">
-            Suraj Patel
-          </div>
-          
-          <div className="hidden md:flex items-center gap-1 lg:gap-2" onMouseLeave={() => setHoveredIndex(null)}>
-            {NAV_ITEMS.map((item, index) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={(e) => handleScroll(e, item.id)}
-                onMouseEnter={() => setHoveredIndex(index)}
-                className="relative cursor-pointer text-slate-400 font-medium hover:text-slate-200 px-3 lg:px-4 py-2 rounded-xl transition-colors duration-300 font-['Space_Grotesk'] tracking-tight"
-              >
-                {hoveredIndex === index && (
-                  <motion.div
-                    layoutId="nav-hover-glass"
-                    className="absolute inset-0 bg-white/10 rounded-xl border border-white/5"
-                    transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
-              </a>
-            ))}
-          </div>
-          
-          <div className="hidden md:flex items-center gap-4">
-            <button
-              onClick={toggleTheme}
-              title="Switch to Terminal Mode"
-              className="relative group p-2 rounded-lg hover:bg-white/5 transition-all duration-300 cursor-pointer flex items-center justify-center"
-            >
-              <span className="material-symbols-outlined text-slate-400 group-hover:text-[#33ff33] transition-colors duration-300 block leading-none">
-                terminal
-              </span>
-              {/* Tooltip */}
-              <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-[10px] font-mono text-slate-500 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                Terminal Mode
-              </span>
-            </button>
-            <button onClick={(e) => handleScroll(e, 'resume')} className="bg-primary text-on-primary font-bold px-6 py-2 rounded-xl shadow-[0_0_15px_rgba(0,218,248,0.3)] hover:shadow-[0_0_20px_rgba(0,218,248,0.5)] active:scale-95 duration-300 transition-all font-['Space_Grotesk'] flex items-center justify-center">
-              Resume
-            </button>
-          </div>
-
-          {/* Mobile menu toggle & terminal icon layout */}
-          <div className="md:hidden flex items-center gap-2">
-            <button
-              onClick={toggleTheme}
-              title="Switch to Terminal Mode"
-              className="p-2 rounded-lg hover:bg-white/5 transition-all duration-300 cursor-pointer flex items-center justify-center"
-            >
-              <span className="material-symbols-outlined text-slate-400 hover:text-[#33ff33] transition-colors duration-300">
-                terminal
-              </span>
-            </button>
-            
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
-              aria-label="Toggle Menu"
-            >
-              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-          </div>
-        </div>
-
-        {/* Mobile Dropdown Menu */}
-        <div
-          className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
-            isMobileMenuOpen ? 'max-h-[400px] opacity-100 mt-4' : 'max-h-0 opacity-0'
+    <header ref={navRef} className="fixed top-0 inset-x-0 z-50 pointer-events-none">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 sm:pt-4">
+        <nav
+          className={`pointer-events-auto transition-all duration-500 ease-out rounded-2xl ${
+            isScrolled || isMobileMenuOpen
+              ? 'bg-[#101014]/82 backdrop-blur-xl border border-white/[0.08] shadow-[0_12px_40px_-12px_rgba(0,0,0,0.75)] px-4 sm:px-5 py-2.5'
+              : 'bg-transparent border border-transparent px-1 sm:px-2 py-2.5'
           }`}
         >
-          <div className="flex flex-col gap-2 pt-2 pb-4 border-t border-white/10">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                onClick={(e) => handleScroll(e, item.id)}
-                className="block text-slate-400 font-medium hover:text-slate-200 hover:bg-white/5 transition-all duration-300 font-['Space_Grotesk'] py-3 px-4 rounded-lg"
+          <div className="flex items-center justify-between gap-4">
+            {/* Brand Mark */}
+            <a
+              href="#top"
+              onClick={(e) => handleScroll(e, 'top')}
+              className="group flex items-center gap-2.5 focus:outline-none"
+            >
+              <BrandLogo className="w-8 h-8 shrink-0 transition-transform duration-300 group-hover:scale-105 shadow-[0_4px_16px_rgba(0,0,0,0.45)]" />
+              <div className="flex flex-col leading-none">
+                <span className="text-[15px] font-semibold tracking-tight text-zinc-100">
+                  Suraj Patel
+                </span>
+                <span className="hidden sm:block text-[10px] font-mono uppercase tracking-[0.14em] text-zinc-500 mt-0.5">
+                  Full Stack · AI
+                </span>
+              </div>
+            </a>
+
+            {/* Center Links */}
+            <div
+              className="hidden md:flex items-center gap-0.5 bg-white/[0.03] border border-white/[0.06] rounded-full p-1"
+              onMouseLeave={() => setHoveredId(null)}
+            >
+              {NAV_ITEMS.map((item) => {
+                const isSelected = pillTarget === item.id;
+                const isActive = activeId === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={(e) => handleScroll(e, item.id)}
+                    onMouseEnter={() => setHoveredId(item.id)}
+                    className={`relative px-3.5 py-1.5 text-[13px] font-medium rounded-full transition-colors duration-200 ${
+                      isActive || isSelected ? 'text-zinc-100' : 'text-zinc-400 hover:text-zinc-200'
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="nav-active-pill"
+                        className="absolute inset-0 rounded-full bg-white/[0.09] border border-white/[0.08]"
+                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                  </a>
+                );
+              })}
+            </div>
+
+            {/* Right Controls */}
+            <div className="hidden md:flex items-center gap-2.5">
+              <button
+                onClick={toggleTheme}
+                title="Switch to Terminal Mode"
+                className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/[0.03] hover:bg-emerald-500/10 border border-white/[0.08] hover:border-emerald-400/35 text-zinc-400 hover:text-emerald-300 transition-all duration-300 cursor-pointer"
               >
-                {item.label}
-              </a>
-            ))}
-            
-            <div className="pt-2 mt-2 border-t border-white/5">
-              <button onClick={(e) => handleScroll(e, 'resume')} className="w-full bg-primary text-on-primary font-bold px-6 py-3 rounded-xl shadow-[0_0_15px_rgba(0,218,248,0.3)] hover:shadow-[0_0_20px_rgba(0,218,248,0.5)] active:scale-95 duration-300 transition-all font-['Space_Grotesk']">
-                Resume
+                <Terminal className="w-3.5 h-3.5 transition-transform duration-300 group-hover:scale-110" />
+                <span className="hidden lg:inline font-mono text-[11px] tracking-wider uppercase">
+                  CLI
+                </span>
+              </button>
+
+              <button
+                onClick={(e) => handleScroll(e, 'resume')}
+                className="group inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-[13px] tracking-tight transition-all duration-200 active:scale-95 cursor-pointer shadow-[0_1px_0_rgba(255,255,255,0.4)_inset]"
+              >
+                <span>Resume</span>
+                <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </button>
+            </div>
+
+            {/* Mobile Controls */}
+            <div className="md:hidden flex items-center gap-2">
+              <button
+                onClick={toggleTheme}
+                title="Switch to Terminal Mode"
+                className="inline-flex items-center gap-1.5 h-10 px-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-zinc-300 hover:text-emerald-300 active:scale-95 transition-all cursor-pointer"
+                aria-label="Switch to Terminal Mode"
+              >
+                <Terminal className="w-4 h-4 text-emerald-400" />
+                <span className="font-mono text-[11px] uppercase tracking-wider">CLI</span>
+              </button>
+              <button
+                onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                className="w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] text-zinc-200 hover:bg-white/[0.08] active:scale-95 flex items-center justify-center transition-all cursor-pointer"
+                aria-label="Toggle Menu"
+              >
+                {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
               </button>
             </div>
           </div>
-        </div>
-      </nav>
+
+          {/* Mobile Drawer */}
+          <AnimatePresence>
+            {isMobileMenuOpen && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                className="md:hidden overflow-hidden"
+              >
+                <div className="pt-3 mt-3 border-t border-white/[0.08] flex flex-col gap-1 pb-1">
+                  {NAV_ITEMS.map((item, idx) => (
+                    <a
+                      key={item.id}
+                      href={`#${item.id}`}
+                      onClick={(e) => handleScroll(e, item.id)}
+                      className={`flex items-center justify-between px-3.5 py-3 min-h-[44px] rounded-xl text-[15px] font-medium transition-colors ${
+                        activeId === item.id
+                          ? 'bg-white/[0.08] text-zinc-100'
+                          : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <span className="font-mono text-[11px] text-zinc-500">0{idx + 1}</span>
+                    </a>
+                  ))}
+                  <div className="pt-2.5 mt-1.5 border-t border-white/[0.06]">
+                    <button
+                      onClick={(e) => handleScroll(e, 'resume')}
+                      className="w-full min-h-[46px] inline-flex items-center justify-center gap-1.5 bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-sm py-3 rounded-xl active:scale-[0.98] transition-all cursor-pointer"
+                    >
+                      <span>View Resume</span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </nav>
+      </div>
     </header>
   );
 }

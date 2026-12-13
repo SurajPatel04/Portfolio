@@ -2,126 +2,18 @@ import { useRef, useCallback } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
 import surajPhoto from '../assets/Suraj Patel New.png';
 
-// ─── Holographic Scan Line Overlay ───────────────────────────────────────────
-function HoloScanLines() {
-  return (
-    <div
-      className="pointer-events-none absolute inset-0 rounded-[2rem] overflow-hidden opacity-[0.04] mix-blend-overlay"
-      style={{
-        backgroundImage:
-          'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,218,248,1) 2px, rgba(0,218,248,1) 3px)',
-        backgroundSize: '100% 6px',
-      }}
-    />
-  );
-}
-
-// ─── Rotating Orbital Ring ────────────────────────────────────────────────────
-function RotatingRing({
-  size,
-  borderColor,
-  duration,
-  reverse = false,
-  tiltX = 0,
-  tiltY = 0,
-  opacity = 0.5,
-}: {
-  size: number;
-  borderColor: string;
-  duration: number;
-  reverse?: boolean;
-  tiltX?: number;
-  tiltY?: number;
-  opacity?: number;
-}) {
-  return (
-    <motion.div
-      className="absolute rounded-full border pointer-events-none"
-      style={{
-        width: size,
-        height: size,
-        left: '50%',
-        top: '50%',
-        x: '-50%',
-        y: '-50%',
-        borderColor,
-        borderWidth: 1.5,
-        opacity,
-        rotateX: tiltX,
-        rotateY: tiltY,
-      }}
-      animate={{ rotate: reverse ? -360 : 360 }}
-      transition={{ duration, repeat: Infinity, ease: 'linear' }}
-    />
-  );
-}
-
-// ─── Pulsing Orbiting Dot ────────────────────────────────────────────────────
-function FloatingDot({
-  angle,
-  radius,
-  color,
-  size = 5,
-  delay = 0,
-}: {
-  angle: number;
-  radius: number;
-  color: string;
-  size?: number;
-  delay?: number;
-}) {
-  const x = Math.cos((angle * Math.PI) / 180) * radius;
-  const y = Math.sin((angle * Math.PI) / 180) * radius;
-
-  return (
-    <motion.div
-      className="absolute rounded-full pointer-events-none"
-      style={{
-        width: size,
-        height: size,
-        backgroundColor: color,
-        left: '50%',
-        top: '50%',
-        marginLeft: x - size / 2,
-        marginTop: y - size / 2,
-        boxShadow: `0 0 ${size * 2}px ${color}`,
-      }}
-      animate={{ opacity: [0.3, 1, 0.3], scale: [0.8, 1.3, 0.8] }}
-      transition={{ duration: 2.5, repeat: Infinity, delay, ease: 'easeInOut' }}
-    />
-  );
-}
-
-// ─── Corner Accent ────────────────────────────────────────────────────────────
-function CornerAccent({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }) {
-  const styles: Record<string, React.CSSProperties> = {
-    tl: { top: 0, left: 0, borderTop: '2px solid rgba(0,218,248,0.7)', borderLeft: '2px solid rgba(0,218,248,0.7)', borderRadius: '8px 0 0 0' },
-    tr: { top: 0, right: 0, borderTop: '2px solid rgba(0,218,248,0.7)', borderRight: '2px solid rgba(0,218,248,0.7)', borderRadius: '0 8px 0 0' },
-    bl: { bottom: 0, left: 0, borderBottom: '2px solid rgba(0,218,248,0.7)', borderLeft: '2px solid rgba(0,218,248,0.7)', borderRadius: '0 0 0 8px' },
-    br: { bottom: 0, right: 0, borderBottom: '2px solid rgba(0,218,248,0.7)', borderRight: '2px solid rgba(0,218,248,0.7)', borderRadius: '0 0 8px 0' },
-  };
-  return (
-    <div
-      className="absolute w-5 h-5 pointer-events-none"
-      style={styles[position]}
-    />
-  );
-}
-
-// ─── Main Component ───────────────────────────────────────────────────────────
 export default function HeroAvatar3D() {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Spring-physics mouse tracking → smooth 3D tilt
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
-  const springX = useSpring(rawX, { stiffness: 80, damping: 20 });
-  const springY = useSpring(rawY, { stiffness: 80, damping: 20 });
+  const springX = useSpring(rawX, { stiffness: 90, damping: 22 });
+  const springY = useSpring(rawY, { stiffness: 90, damping: 22 });
 
-  const rotateY = useTransform(springX, [-1, 1], [-18, 18]);
-  const rotateX = useTransform(springY, [-1, 1], [12, -12]);
-  const glowX = useTransform(springX, [-1, 1], ['20%', '80%']);
-  const glowY = useTransform(springY, [-1, 1], ['20%', '80%']);
+  const rotateY = useTransform(springX, [-1, 1], [-8, 8]);
+  const rotateX = useTransform(springY, [-1, 1], [6, -6]);
+  const sheenX = useTransform(springX, [-1, 1], ['20%', '80%']);
+  const sheenY = useTransform(springY, [-1, 1], ['15%', '75%']);
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent) => {
@@ -141,116 +33,104 @@ export default function HeroAvatar3D() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full flex items-center justify-center select-none"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
+      className="relative w-full flex items-center justify-center select-none py-4"
       style={{ perspective: '1200px' }}
     >
-      {/* ── Reactive ambient glow that tracks with mouse ───────────── */}
-      <motion.div
-        className="absolute rounded-full pointer-events-none"
+      {/* Subtle architectural outer halo */}
+      <div
+        className="absolute w-[380px] h-[440px] rounded-full pointer-events-none opacity-60"
         style={{
-          width: 320,
-          height: 320,
-          left: glowX,
-          top: glowY,
-          transform: 'translate(-50%, -50%)',
           background:
-            'radial-gradient(circle, rgba(0,218,248,0.20) 0%, rgba(167,139,250,0.12) 55%, transparent 100%)',
-          filter: 'blur(50px)',
+            'radial-gradient(circle at 50% 42%, rgba(255,255,255,0.07) 0%, rgba(52,211,153,0.045) 45%, transparent 72%)',
+          filter: 'blur(42px)',
         }}
       />
 
-      {/* ── Orbital rings (3D tilted, rotating) ───────────────────── */}
-      <div className="absolute inset-0 flex items-center justify-center" style={{ perspective: '800px' }}>
-        <RotatingRing size={440} borderColor="rgba(0,218,248,0.22)" duration={20} tiltX={72} opacity={0.65} />
-        <RotatingRing size={375} borderColor="rgba(167,139,250,0.28)" duration={13} reverse tiltX={48} tiltY={18} opacity={0.5} />
-        <RotatingRing size={305} borderColor="rgba(0,218,248,0.15)" duration={25} tiltX={22} tiltY={65} opacity={0.4} />
-      </div>
-
-      {/* ── Orbiting dots ─────────────────────────────────────────── */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        {[0, 72, 144, 216, 288].map((angle, i) => (
-          <FloatingDot key={`c${angle}`} angle={angle} radius={188} color="#00daf8" size={5} delay={i * 0.5} />
-        ))}
-        {[36, 108, 180, 252, 324].map((angle, i) => (
-          <FloatingDot key={`p${angle}`} angle={angle} radius={152} color="#a78bfa" size={4} delay={i * 0.4 + 0.25} />
-        ))}
-      </div>
-
-      {/* ── 3D Floating Card ──────────────────────────────────────── */}
       <motion.div
         style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
-        animate={{ y: [0, -14, 0] }}
-        transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-        className="relative z-10"
+        className="relative w-[330px] xl:w-[368px]"
       >
-        {/* Soft glow behind card */}
-        <div
-          className="absolute -inset-6 rounded-[3rem] pointer-events-none"
-          style={{
-            background:
-              'radial-gradient(ellipse, rgba(0,218,248,0.18) 0%, rgba(167,139,250,0.10) 55%, transparent 85%)',
-            filter: 'blur(24px)',
-          }}
-        />
+        {/* Outer precision frame */}
+        <div className="relative rounded-[28px] p-[1px] bg-gradient-to-b from-white/[0.18] via-white/[0.07] to-white/[0.03] shadow-[0_32px_80px_-24px_rgba(0,0,0,0.85)]">
+          <div className="relative rounded-[27px] overflow-hidden bg-[#101014] aspect-[4/4.85]">
+            {/* Studio dot-matrix backdrop */}
+            <div className="absolute inset-0 bg-dot-matrix opacity-50 pointer-events-none" />
 
-        {/* Glass card */}
-        <div
-          className="relative overflow-hidden rounded-[2rem]"
-          style={{
-            width: 300,
-            height: 370,
-            background: 'rgba(10,15,28,0.85)',
-            border: '1px solid rgba(0,218,248,0.22)',
-            boxShadow:
-              '0 0 0 1px rgba(167,139,250,0.12) inset, 0 32px 64px rgba(0,0,0,0.65), 0 0 48px rgba(0,218,248,0.10)',
-          }}
-        >
-          {/* Scan lines */}
-          <HoloScanLines />
+            {/* Soft overhead studio key light */}
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(ellipse 85% 65% at 50% 24%, rgba(255,255,255,0.11) 0%, rgba(161,161,170,0.04) 45%, rgba(9,9,11,0.5) 100%)',
+              }}
+            />
 
-          {/* Top edge shimmer */}
-          <div
-            className="absolute top-0 left-0 right-0 h-px pointer-events-none z-10"
-            style={{ background: 'linear-gradient(90deg, transparent, rgba(0,218,248,0.7), transparent)' }}
-          />
+            {/* Reactive cursor sheen */}
+            <motion.div
+              className="absolute w-64 h-64 rounded-full pointer-events-none mix-blend-screen"
+              style={{
+                left: sheenX,
+                top: sheenY,
+                transform: 'translate(-50%, -50%)',
+                background:
+                  'radial-gradient(circle, rgba(255,255,255,0.10) 0%, rgba(52,211,153,0.06) 45%, transparent 72%)',
+                filter: 'blur(28px)',
+              }}
+            />
 
-          {/* Photo — PNG with transparent background, no processing needed */}
-          <img
-            src={surajPhoto}
-            alt="Suraj Patel"
-            className="absolute bottom-0 left-1/2 -translate-x-1/2"
-            style={{
-              height: '105%',
-              width: 'auto',
-              objectFit: 'contain',
-              objectPosition: 'bottom center',
-              maxWidth: '110%',
-            }}
-          />
+            {/* Top metadata header inside studio card */}
+            <div className="absolute top-4 inset-x-4 z-20 flex items-center justify-between">
+              <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-zinc-400 bg-zinc-950/60 backdrop-blur-md border border-white/[0.08] px-2.5 py-1 rounded-full">
+                SP // 026
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.14em] uppercase text-emerald-300 bg-emerald-500/10 backdrop-blur-md border border-emerald-400/20 px-2.5 py-1 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Active
+              </span>
+            </div>
 
-          {/* Bottom tinted glow */}
-          <div
-            className="absolute bottom-0 left-0 right-0 h-20 pointer-events-none z-10"
-            style={{ background: 'linear-gradient(to top, rgba(0,218,248,0.07) 0%, transparent 100%)' }}
-          />
+            {/* Precision hairline registration marks */}
+            <div className="absolute top-12 left-4 w-3 h-3 border-t border-l border-white/15 pointer-events-none z-10" />
+            <div className="absolute top-12 right-4 w-3 h-3 border-t border-r border-white/15 pointer-events-none z-10" />
 
-          {/* Corner accents */}
-          <CornerAccent position="tl" />
-          <CornerAccent position="tr" />
-          <CornerAccent position="bl" />
-          <CornerAccent position="br" />
-        </div>
+            {/* Portrait image — seamlessly blended into the dark editorial frame */}
+            <img
+              src={surajPhoto}
+              alt="Suraj Patel"
+              className="absolute bottom-6 left-1/2 -translate-x-1/2 h-[88%] w-auto max-w-none object-contain object-bottom z-10 contrast-[1.03] brightness-[0.96] drop-shadow-[0_18px_28px_rgba(0,0,0,0.6)]"
+            />
 
-        {/* Label beneath card */}
-        <div className="mt-4 text-center">
-          <p
-            className="text-xs font-mono tracking-[0.3em] uppercase"
-            style={{ color: 'rgba(0,218,248,0.65)' }}
-          >
-            Full Stack · AI Engineer
-          </p>
+            {/* Smooth editorial vignette so bright shirt shoulders fade organically into dark studio base */}
+            <div
+              className="absolute inset-x-0 bottom-0 h-[44%] z-20 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(to top, #0D0D11 0%, rgba(13,13,17,0.92) 34%, rgba(13,13,17,0.45) 68%, transparent 100%)',
+              }}
+            />
+
+            {/* Bottom editorial dossier bar */}
+            <div className="absolute bottom-4 inset-x-4 z-30 rounded-2xl bg-zinc-950/75 backdrop-blur-xl border border-white/[0.09] px-4 py-3 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] tracking-[0.16em] uppercase text-zinc-500">
+                  Current Role
+                </p>
+                <p className="text-xs font-semibold text-zinc-100 truncate mt-0.5">
+                  Full Stack AI Engineer <span className="text-zinc-400 font-normal">@ LandNextRole</span>
+                </p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="font-mono text-[10px] tracking-[0.14em] uppercase text-zinc-500">
+                  Focus
+                </p>
+                <p className="font-mono text-[11px] font-medium text-emerald-300 mt-0.5">
+                  AI Systems
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </motion.div>
     </div>

@@ -6,16 +6,31 @@ import resumePdf from '../assets/SurajPatelResume.pdf';
 import terminalPortrait from '../assets/Suraj_Patel_Terminal.png';
 
 // Data 
-const SECTIONS = ['HOME', 'SKILLS', 'EXPERIENCE', 'PROJECTS', 'CERTS', 'CONTACT'] as const;
+const SECTIONS = ['HOME', 'SKILLS', 'EXPERIENCE', 'PROJECTS', 'EDUCATION', 'CERTS', 'CONTACT'] as const;
 type Section = (typeof SECTIONS)[number];
 
 const SKILLS_DATA = [
   { dir: 'languages/', items: ['TypeScript', 'Python', 'JavaScript'] },
   { dir: 'frontend/', items: ['React / Redux', 'Tailwind CSS', 'HTML5 / CSS3'] },
-  { dir: 'backend/', items: ['Node.js / Express.js', 'FastAPI', 'REST APIs / WebSockets'] },
-  { dir: 'databases/', items: ['PostgreSQL', 'MongoDB', 'Redis'] },
-  { dir: 'ai-agentic/', items: ['LangChain / LangGraph', 'OpenAI / Gemini APIs', 'Vector DBs / RAG'] },
-  { dir: 'devops/', items: ['Git', 'Docker', 'GitHub Actions CI/CD'] },
+  { dir: 'backend/', items: ['Node.js / Express.js', 'FastAPI', 'REST APIs / WebSockets / JWT / OAuth 2.0'] },
+  { dir: 'databases/', items: ['PostgreSQL / pgvector / SQL', 'MongoDB', 'Redis'] },
+  { dir: 'ai-agentic/', items: ['LangChain / LangGraph / LangSmith', 'OpenAI / Gemini APIs', 'Vector DBs / RAG'] },
+  { dir: 'devops/', items: ['AWS (S3) / GCP', 'Docker / Celery', 'Git / GitHub Actions CI/CD / Linux'] },
+];
+
+const EDUCATION_DATA = [
+  {
+    degree: 'Master of Computer Applications (MCA)',
+    institution: 'Amity University Online',
+    location: 'Noida, India',
+    period: 'Jul 2024 – Jun 2026',
+  },
+  {
+    degree: 'Bachelor of Science',
+    institution: 'Lucknow Christian College',
+    location: 'Lucknow, India',
+    period: 'Jul 2021 – Jun 2024',
+  },
 ];
 
 const PROJECTS_DATA = [
@@ -39,7 +54,7 @@ const PROJECTS_DATA = [
     name: 'ai-interview-platform',
     bullets: [
       "Engineered a real-time AI interview system (React + Node.js + MongoDB) with WebRTC and Socket.io, enabling low-latency voice interactions with streaming audio and TTS.",
-      "Reduced next-question API latency from ~8–10s → ~3–6s by caching  interview context and responses in Redis, avoiding redundant LLM calls on each user interaction.",
+      "Reduced next-question API latency from ~8–10s → ~3–6s by caching interview context and responses in Redis, avoiding redundant LLM calls on each user interaction.",
       "Built context-aware interview workflows using LangChain and Gemini, generating questions dynamically from resumes, selected skills, and live user responses.",
       "Developed a production-ready backend with Node.js and MongoDB supporting authentication, interview history, and the end-to-end interview pipeline.",
       "Deployed on GCP using Docker and Docker Compose, with GitHub Actions CI/CD pipeline to build and push images to Docker Hub."
@@ -53,9 +68,9 @@ const PROJECTS_DATA = [
   {
     name: 'ai-manim-video-gen',
     bullets: [
-      "Built an end - to - end AI pipeline(React + FastAPI + MongoDB) that converts text prompts into rendered Manim animations.",
-      "Designed a multi - agent LangGraph workflow with query validation, description expansion, code generation, and self- healing repair loops boosting execution success from ~60 % → 90 % +.",
-      "Implemented a Celery + Redis async task queue for concurrent CPU - intensive renders, significantly improving stability under load.",
+      "Built an end-to-end AI pipeline (React + FastAPI + MongoDB) that converts text prompts into rendered Manim animations.",
+      "Designed a multi-agent LangGraph workflow with query validation, description expansion, code generation, and self-healing repair loops boosting execution success from ~60% → 90%+.",
+      "Implemented a Celery + Redis async task queue for concurrent CPU-intensive renders, significantly improving stability under load.",
       "Deployed on GCP using Docker and Docker Compose, with GitHub Actions CI/CD pipeline to build and push images to Docker Hub, utilizing Supabase for robust video storage."
     ],
     stack: ["React", "Shadcn UI", "FastAPI", "LangGraph", "LangChain", "LangSmith", "Celery", "MongoDB (Beanie ODM)", "Redis", "Authentication (JWT, Google OAuth)", "Docker", "GCP", "GitHub Actions", "Supabase"],
@@ -79,6 +94,8 @@ const COMMAND_MAP: Record<string, CommandAction> = {
   experience: 'EXPERIENCE',
   work: 'EXPERIENCE',
   projects: 'PROJECTS',
+  education: 'EDUCATION',
+  edu: 'EDUCATION',
   certs: 'CERTS',
   certifications: 'CERTS',
   contact: 'CONTACT',
@@ -183,7 +200,7 @@ function AnimatedAsciiName() {
         className="relative w-max"
       >
         <motion.pre
-          className="relative z-10 text-xs leading-tight sm:text-sm"
+          className="relative z-10 text-[10px] min-[390px]:text-xs leading-tight sm:text-sm"
           style={{ color: '#33ff33' }}
           animate={{
             textShadow: isResolved
@@ -197,7 +214,7 @@ function AnimatedAsciiName() {
 
         <motion.pre
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-20 text-xs leading-tight mix-blend-screen sm:text-sm"
+          className="pointer-events-none absolute inset-0 z-20 text-[10px] min-[390px]:text-xs leading-tight mix-blend-screen sm:text-sm"
           style={{ color: '#00daf8' }}
           animate={isResolved ? {
             opacity: [0, 0, 0.18, 0.05, 0],
@@ -236,6 +253,7 @@ const HELP_TEXT = `
     skills        — List technical skills
     experience    — Show work experience
     projects      — Browse projects
+    education     — View academic background
     certs         — View certifications
     contact       — Show contact info / links
     resume        — Download resume PDF
@@ -252,7 +270,7 @@ const HELP_TEXT = `
     exit          — Return to modern theme
 
   Aliases:
-    gh → github, mail → email, li → linkedin
+    gh → github, mail → email, li → linkedin, edu → education
 
   Navigation:
     ↑ ↓ arrows   — Command history
@@ -317,7 +335,7 @@ function Prompt({ children, showCursor = false, user = 'suraj' }: { children?: R
       <span style={{ color: '#33ff33' }}>{user}</span>
       <span style={{ color: '#888' }}>@</span>
       <span style={{ color: '#00daf8' }}>portfolio</span>
-      <span style={{ color: '#888' }}>:~$ </span>
+      <span className="mr-2" style={{ color: '#888' }}>:~$</span>
       {children}
       {showCursor && <Cursor />}
     </div>
@@ -378,7 +396,7 @@ interface HistoryEntry {
 // Sections 
 function HomeSection() {
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0">
         <CmdBlock command="cat banner.txt" delay={200}>
           <AnimatedAsciiName />
@@ -407,7 +425,7 @@ function HomeSection() {
             <tbody>
               <tr>
                 <td className="pr-8 uppercase tracking-wider text-xs" style={{ color: '#666' }}>Location</td>
-                <td>Lucknow, UP, India</td>
+                <td>Noida, Uttar Pradesh, India</td>
               </tr>
               <tr>
                 <td className="pr-8 uppercase tracking-wider text-xs" style={{ color: '#666' }}>Focus</td>
@@ -493,21 +511,39 @@ function SkillsSection() {
 function ExperienceSection() {
   return (
     <CmdBlock command="cat experience.log" delay={200}>
-      <div className="space-y-2">
-        <div className="flex items-center gap-3">
-          <span style={{ color: '#33ff33' }}>●</span>
-          <span style={{ color: '#e0e0e0' }} className="font-bold">Full Stack Engineer — Intern</span>
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <div className="flex items-center gap-3">
+            <span style={{ color: '#33ff33' }}>●</span>
+            <span style={{ color: '#e0e0e0' }} className="font-bold">Full Stack AI Engineer</span>
+          </div>
+          <div className="ml-6">
+            <span style={{ color: '#00daf8' }}>@ LandNextRole</span>
+            <span style={{ color: '#666' }}> {'  '} Aug 2026 — Present</span>
+          </div>
+          <div className="ml-6 mt-2 space-y-3 md:space-y-1 text-sm md:text-justify pr-4 sm:pr-8" style={{ color: '#aaa' }}>
+            <p>• Built a stateful AI career discovery API with Python, FastAPI, and LangGraph, using PostgreSQL checkpointing and rolling conversation summaries to preserve candidate context across turns while bounding LLM token usage.</p>
+            <p>• Built a text-to-video pipeline using LangGraph, Deepgram, and Remotion to automate scene planning, narration, and rendering of captioned MP4s from reusable scene templates.</p>
+            <p>• Prevented duplicate video generation by combining PostgreSQL/pgvector semantic search with LLM verification, backed by FastAPI and Celery/Redis queues supporting priority scheduling, progress tracking, and resumable renders.</p>
+            <p>• Improved career-path job matching by searching job boards in parallel, ranking postings by specialization, and batch-screening cached listings to cut AI screening calls by 60% in testing.</p>
+          </div>
         </div>
-        <div className="ml-6">
-          <span style={{ color: '#00daf8' }}>@ Careerboat.ai</span>
-          <span style={{ color: '#666' }}> {'  '} Dec 2025 — Present</span>
-        </div>
-        <div className="ml-6 mt-2 space-y-3 md:space-y-1 text-sm md:text-justify pr-4 sm:pr-8" style={{ color: '#aaa' }}>
-          <p>• Cut LLM token consumption by 40% on the AI interview service by architecting stateful Node.js APIs with MongoDB checkpointing and dynamic context summarization across multi-turn sessions.</p>
-          <p>• Reduced time-to-first-audio to ∼2s by engineering a real-time streaming layer over Server-Sent Events, AWS S3, and a TTS pipeline that delivered token-by-token responses to the client.</p>
-          <p>• Optimized a high-volume job search API by redesigning MySQL FULLTEXT queries and ranking algorithms, reducing search latency from 1–5 minutes to 5–10 seconds while improving search relevance.</p>
-          <p>• Developed an AI-powered resume analyzer to evaluate job description match rates, identify skill gaps, and dynamically generate tailored resumes.</p>
-          <p>• Integrated the Razorpay payment gateway for secure transactions, with custom backend logic for discount coupons.</p>
+
+        <div className="space-y-2">
+          <div className="flex items-center gap-3">
+            <span style={{ color: '#00daf8' }}>○</span>
+            <span style={{ color: '#e0e0e0' }} className="font-bold">Full Stack Engineer</span>
+          </div>
+          <div className="ml-6">
+            <span style={{ color: '#00daf8' }}>@ Careerboat</span>
+            <span style={{ color: '#666' }}> {'  '} Dec 2025 — Jul 2026</span>
+          </div>
+          <div className="ml-6 mt-2 space-y-3 md:space-y-1 text-sm md:text-justify pr-4 sm:pr-8" style={{ color: '#aaa' }}>
+            <p>• Optimized a high-volume job search API by redesigning search queries and ranking algorithms, reducing search latency from 1–5 minutes to 5–10 seconds while improving result relevance.</p>
+            <p>• Integrated the Razorpay payment gateway for secure transactions, with custom backend logic for discount coupons.</p>
+            <p>• Cut LLM token consumption by 40% on the AI interview service by architecting stateful Node.js APIs with MongoDB checkpointing and dynamic context summarization across multi-turn sessions.</p>
+            <p>• Reduced time-to-first-audio to ~2s by engineering a real-time streaming layer over Server-Sent Events, AWS S3, and a TTS pipeline that delivered token-by-token responses to the client.</p>
+          </div>
         </div>
       </div>
     </CmdBlock>
@@ -560,6 +596,30 @@ function ProjectsSection() {
   );
 }
 
+function EducationSection() {
+  return (
+    <CmdBlock command="cat education.log" delay={200}>
+      <div className="space-y-5">
+        {EDUCATION_DATA.map((edu, idx) => (
+          <div key={edu.degree} className="space-y-1">
+            <div className="flex items-center gap-3">
+              <span style={{ color: idx === 0 ? '#33ff33' : '#00daf8' }}>{idx === 0 ? '●' : '○'}</span>
+              <span style={{ color: '#e0e0e0' }} className="font-bold">{edu.degree}</span>
+            </div>
+            <div className="ml-6">
+              <span style={{ color: '#00daf8' }}>{edu.institution}</span>
+              <span style={{ color: '#666' }}> {'  '} {edu.location}</span>
+            </div>
+            <div className="ml-6 text-xs" style={{ color: '#33ff33' }}>
+              {edu.period}
+            </div>
+          </div>
+        ))}
+      </div>
+    </CmdBlock>
+  );
+}
+
 function CertsSection() {
   return (
     <CmdBlock command="cat certifications.txt" delay={200}>
@@ -603,6 +663,7 @@ const SECTION_CONTENT: Record<Section, () => React.JSX.Element> = {
   SKILLS: SkillsSection,
   EXPERIENCE: ExperienceSection,
   PROJECTS: ProjectsSection,
+  EDUCATION: EducationSection,
   CERTS: CertsSection,
   CONTACT: ContactSection,
 };
@@ -643,6 +704,12 @@ export default function TerminalView() {
     handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    if (window.innerWidth >= 768) {
+      inputRef.current?.focus();
+    }
   }, []);
 
   // Scroll to bottom when history or section changes
@@ -687,12 +754,11 @@ export default function TerminalView() {
     setSuggestion(match || '');
   }, [cmdInput, mailState.step]);
 
-  // Focus input when clicking anywhere on the terminal
+  // Focus input when clicking anywhere on the terminal (desktop only so mobile taps don't hijack scrolling)
   const handleContainerClick = useCallback(() => {
-    // If user is selecting text, don't force focus to input
     const selection = window.getSelection();
     if (selection && selection.toString() !== '') return;
-    if (mailState.step !== 'sending') {
+    if (window.innerWidth >= 768 && mailState.step !== 'sending') {
       inputRef.current?.focus();
     }
   }, [mailState.step]);
@@ -747,15 +813,26 @@ export default function TerminalView() {
         </div>
       ),
       EXPERIENCE: () => (
-        <div className="mt-2 space-y-2">
-          <div className="flex items-center gap-3"><span style={{ color: '#33ff33' }}>●</span><span style={{ color: '#e0e0e0' }} className="font-bold">Full Stack Engineer — Intern</span></div>
-          <div className="ml-6"><span style={{ color: '#00daf8' }}>@ Careerboat.ai</span><span style={{ color: '#666' }}> {'  '} Dec 2025 — Present</span></div>
-          <div className="ml-6 mt-2 space-y-3 md:space-y-1 text-sm md:text-justify pr-4 sm:pr-8" style={{ color: '#aaa' }}>
-            <p>• Cut LLM token consumption by 40% on the AI interview service by architecting stateful Node.js APIs with MongoDB checkpointing and dynamic context summarization across multi-turn sessions.</p>
-            <p>• Reduced time-to-first-audio to ∼2s by engineering a real-time streaming layer over Server-Sent Events, AWS S3, and a TTS pipeline that delivered token-by-token responses to the client.</p>
-            <p>• Optimized a high-volume job search API by redesigning MySQL FULLTEXT queries and ranking algorithms, reducing search latency from 1–5 minutes to 5–10 seconds while improving search relevance.</p>
-            <p>• Developed an AI-powered resume analyzer to evaluate job description match rates, identify skill gaps, and dynamically generate tailored resumes.</p>
-            <p>• Integrated the Razorpay payment gateway for secure transactions, with custom backend logic for discount coupons.</p>
+        <div className="mt-2 space-y-5">
+          <div className="space-y-2">
+            <div className="flex items-center gap-3"><span style={{ color: '#33ff33' }}>●</span><span style={{ color: '#e0e0e0' }} className="font-bold">Full Stack AI Engineer</span></div>
+            <div className="ml-6"><span style={{ color: '#00daf8' }}>@ LandNextRole</span><span style={{ color: '#666' }}> {'  '} Aug 2026 — Present</span></div>
+            <div className="ml-6 mt-2 space-y-3 md:space-y-1 text-sm md:text-justify pr-4 sm:pr-8" style={{ color: '#aaa' }}>
+              <p>• Built a stateful AI career discovery API with Python, FastAPI, and LangGraph, using PostgreSQL checkpointing and rolling conversation summaries to preserve candidate context across turns while bounding LLM token usage.</p>
+              <p>• Built a text-to-video pipeline using LangGraph, Deepgram, and Remotion to automate scene planning, narration, and rendering of captioned MP4s from reusable scene templates.</p>
+              <p>• Prevented duplicate video generation by combining PostgreSQL/pgvector semantic search with LLM verification, backed by FastAPI and Celery/Redis queues supporting priority scheduling, progress tracking, and resumable renders.</p>
+              <p>• Improved career-path job matching by searching job boards in parallel, ranking postings by specialization, and batch-screening cached listings to cut AI screening calls by 60% in testing.</p>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div className="flex items-center gap-3"><span style={{ color: '#00daf8' }}>○</span><span style={{ color: '#e0e0e0' }} className="font-bold">Full Stack Engineer</span></div>
+            <div className="ml-6"><span style={{ color: '#00daf8' }}>@ Careerboat</span><span style={{ color: '#666' }}> {'  '} Dec 2025 — Jul 2026</span></div>
+            <div className="ml-6 mt-2 space-y-3 md:space-y-1 text-sm md:text-justify pr-4 sm:pr-8" style={{ color: '#aaa' }}>
+              <p>• Optimized a high-volume job search API by redesigning search queries and ranking algorithms, reducing search latency from 1–5 minutes to 5–10 seconds while improving result relevance.</p>
+              <p>• Integrated the Razorpay payment gateway for secure transactions, with custom backend logic for discount coupons.</p>
+              <p>• Cut LLM token consumption by 40% on the AI interview service by architecting stateful Node.js APIs with MongoDB checkpointing and dynamic context summarization across multi-turn sessions.</p>
+              <p>• Reduced time-to-first-audio to ~2s by engineering a real-time streaming layer over Server-Sent Events, AWS S3, and a TTS pipeline that delivered token-by-token responses to the client.</p>
+            </div>
           </div>
         </div>
       ),
@@ -781,6 +858,25 @@ export default function TerminalView() {
               </div>
               <div className="mt-4 mb-2 text-[11px] uppercase tracking-wider font-bold" style={{ color: '#666' }}>Technology Stack:</div>
               <div className="flex flex-wrap gap-2 mt-3">{proj.stack.map((s) => <span key={s} className="text-[11px] px-2 py-0.5 rounded font-mono" style={{ background: '#0a1a2a', color: '#00daf8', border: '1px solid #0a2a3a' }}>{s}</span>)}</div>
+            </div>
+          ))}
+        </div>
+      ),
+      EDUCATION: () => (
+        <div className="mt-2 space-y-4">
+          {EDUCATION_DATA.map((edu, idx) => (
+            <div key={edu.degree} className="space-y-1">
+              <div className="flex items-center gap-3">
+                <span style={{ color: idx === 0 ? '#33ff33' : '#00daf8' }}>{idx === 0 ? '●' : '○'}</span>
+                <span style={{ color: '#e0e0e0' }} className="font-bold">{edu.degree}</span>
+              </div>
+              <div className="ml-6">
+                <span style={{ color: '#00daf8' }}>{edu.institution}</span>
+                <span style={{ color: '#666' }}> {'  '} {edu.location}</span>
+              </div>
+              <div className="ml-6 text-xs" style={{ color: '#33ff33' }}>
+                {edu.period}
+              </div>
             </div>
           ))}
         </div>
@@ -1032,7 +1128,7 @@ export default function TerminalView() {
           command: raw,
           output: (
             <div className="flex flex-wrap gap-x-10 gap-y-2 mt-2 font-mono">
-              {['home/', 'skills/', 'experience/', 'projects/', 'certs/', 'contact/', 'resume.pdf', 'banner.txt'].map((item) => (
+              {['home/', 'skills/', 'experience/', 'projects/', 'education/', 'certs/', 'contact/', 'resume.pdf', 'banner.txt'].map((item) => (
                 <div key={item} className="flex items-center gap-2">
                   <span style={{ color: item.endsWith('/') ? '#00daf8' : '#e0e0e0' }}>
                     {item}
@@ -1355,7 +1451,7 @@ export default function TerminalView() {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.4 }}
-      className="fixed inset-0 z-[100] flex flex-col overflow-hidden"
+      className="fixed inset-0 z-[100] h-[100dvh] flex flex-col overflow-hidden"
       style={{
         background: '#0a0e14',
         fontFamily: '"JetBrains Mono", "Fira Code", "Cascadia Code", monospace',
@@ -1375,7 +1471,7 @@ export default function TerminalView() {
 
       {/* Top Status Bar  */}
       <div
-        className="flex flex-wrap items-center justify-between px-6 py-3 text-xs tracking-wider shrink-0"
+        className="flex flex-wrap items-center justify-between px-4 sm:px-6 py-3 text-xs tracking-wider shrink-0"
         style={{ background: '#060a10', borderBottom: '1px solid #1a2a1a' }}
       >
         <div className="flex flex-col sm:flex-row sm:gap-8 gap-1">
@@ -1413,7 +1509,7 @@ export default function TerminalView() {
       </div>
 
       {/* Main Content  */}
-      <div ref={contentRef} className="flex-1 overflow-y-auto px-6 py-6 space-y-2">
+      <div ref={contentRef} className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 sm:py-6 space-y-2 custom-scrollbar">
         {/* Render active section */}
         <AnimatePresence mode="wait">
           <motion.div
@@ -1446,30 +1542,36 @@ export default function TerminalView() {
 
         {/* Interactive Command Input  */}
         {mailState.step !== 'sending' && (
-          <form onSubmit={handleSubmit} className="flex items-center gap-0 flex-wrap">
+          <form
+            onSubmit={handleSubmit}
+            onClick={(e) => {
+              e.stopPropagation();
+              inputRef.current?.focus();
+            }}
+            className="flex items-center gap-0 flex-wrap pt-1"
+          >
             {mailState.step === 'none' ? (
-              <>
+              <span className="shrink-0 mr-2">
                 <span style={{ color: '#33ff33' }}>{systemUser}</span>
                 <span style={{ color: '#888' }}>@</span>
                 <span style={{ color: '#00daf8' }}>portfolio</span>
-                <span style={{ color: '#888' }}>:~$ </span>
-              </>
+                <span style={{ color: '#888' }}>:~$</span>
+              </span>
             ) : (
-              <span style={{ color: '#00daf8' }}>
-                {mailState.step === 'name' ? (!isGuest ? `Name (press Enter for '${systemUser}'): ` : 'Name: ') :
-                  mailState.step === 'email' ? 'Email: ' :
-                    mailState.step === 'subject' ? 'Subject (optional): ' : 'Message: '}
+              <span className="shrink-0 mr-2" style={{ color: '#00daf8' }}>
+                {mailState.step === 'name' ? (!isGuest ? `Name (press Enter for '${systemUser}'):` : 'Name:') :
+                  mailState.step === 'email' ? 'Email:' :
+                    mailState.step === 'subject' ? 'Subject (optional):' : 'Message:'}
               </span>
             )}
-            <div className="flex-1 relative flex items-center">
+            <div className="flex-1 min-w-[140px] relative flex items-center">
               {/* Ghost Text Suggestion */}
               {suggestion && (
                 <span
-                  className="absolute left-0 pointer-events-none flex items-center h-full"
+                  className="absolute left-0 pointer-events-none flex items-center h-full text-[16px] sm:text-[14px]"
                   style={{
                     color: '#444',
                     fontFamily: 'inherit',
-                    fontSize: 'inherit',
                     whiteSpace: 'pre',
                   }}
                 >
@@ -1479,7 +1581,7 @@ export default function TerminalView() {
                     <motion.span
                       initial={{ opacity: 0, x: -5 }}
                       animate={{ opacity: 1, x: 0 }}
-                      className="ml-4 px-1.5 py-0.5 rounded flex items-center gap-1 border border-[#333] bg-[#0c0c0c] text-[9px] text-[#666] font-mono leading-none"
+                      className="hidden sm:flex ml-4 px-1.5 py-0.5 rounded items-center gap-1 border border-[#333] bg-[#0c0c0c] text-[9px] text-[#666] font-mono leading-none"
                       style={{ marginTop: '1px' }}
                     >
                       TAB <span className="text-[10px]">⇥</span>
@@ -1493,16 +1595,15 @@ export default function TerminalView() {
                 value={cmdInput}
                 onChange={(e) => setCmdInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={!suggestion && mailState.step === 'none' ? "type a command (try: help)" : ""}
-                autoFocus
+                placeholder={!suggestion && mailState.step === 'none' ? (isMobile ? "type command (help)" : "type a command (try: help)") : ""}
                 spellCheck={false}
                 autoComplete="off"
-                className="w-full bg-transparent outline-none border-none relative z-10"
+                autoCapitalize="none"
+                className="w-full bg-transparent outline-none border-none relative z-10 text-[16px] sm:text-[14px]"
                 style={{
                   color: '#e0e0e0',
                   caretColor: '#33ff33',
                   fontFamily: 'inherit',
-                  fontSize: 'inherit',
                 }}
               />
             </div>
@@ -1512,8 +1613,9 @@ export default function TerminalView() {
 
       {/* Bottom Navigation Bar  */}
       <div
-        className="shrink-0 px-6 py-3 flex flex-col-reverse sm:flex-col relative bg-[#060a10]"
+        className="shrink-0 px-4 sm:px-6 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] flex flex-col-reverse sm:flex-col relative bg-[#060a10]"
         style={{ borderTop: '1px solid #1a2a1a' }}
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Top Row: Navigation hint & Mobile Exit Button */}
         <div className="flex items-center justify-between w-full">
@@ -1569,7 +1671,7 @@ export default function TerminalView() {
               animate={{ opacity: 1, height: 'auto', marginTop: isMobile ? 0 : 8, marginBottom: isMobile ? 8 : 0 }}
               exit={{ opacity: 0, height: 0, marginTop: 0, marginBottom: 0 }}
               transition={{ duration: 0.3, ease: "easeInOut" }}
-              className="grid grid-cols-3 gap-2 overflow-hidden sm:flex sm:flex-wrap"
+              className="flex flex-wrap gap-1.5 sm:gap-2 overflow-hidden"
             >
               {SECTIONS.map((section, i) => {
                 const isActive = section === activeSection;
@@ -1577,10 +1679,10 @@ export default function TerminalView() {
                   <button
                     key={section}
                     onClick={(e) => { e.stopPropagation(); setActiveSection(section); setHistory([]); }}
-                    className="w-full px-1 py-1.5 text-[9px] font-bold tracking-wider uppercase transition-colors sm:w-auto sm:px-3 sm:text-xs"
+                    className="flex-1 min-w-[30%] sm:flex-none sm:min-w-0 px-2 py-2 text-[10px] font-bold tracking-wider uppercase transition-colors sm:px-3 sm:py-1.5 sm:text-xs cursor-pointer text-center"
                     style={{
                       background: isActive ? '#33ff33' : 'transparent',
-                      color: isActive ? '#0a0e14' : '#555',
+                      color: isActive ? '#0a0e14' : '#777',
                       border: `1px solid ${isActive ? '#33ff33' : '#1a2a1a'}`,
                       borderRadius: '4px',
                     }}

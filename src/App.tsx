@@ -5,6 +5,7 @@ import Hero from './components/Hero';
 import TechEcosystem from './components/TechEcosystem';
 import Experience from './components/Experience';
 import Projects from './components/Projects';
+import Education from './components/Education';
 import Certifications from './components/Certifications';
 import ResumeSection from './components/ResumeSection';
 import Contact from './components/Contact';
@@ -23,11 +24,12 @@ function AppContent() {
         {theme === 'terminal' ? (
           <TerminalView key="terminal" />
         ) : (
-          <div key="modern">
+          <div key="modern" className="w-full max-w-full overflow-x-clip">
             <Hero />
             <TechEcosystem />
             <Experience />
             <Projects />
+            <Education />
             <Certifications />
             <ResumeSection />
             <Contact />
